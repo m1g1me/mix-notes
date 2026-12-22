@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIX座学</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101315;color:#eef1ef;font:15px/1.8 system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:40px 5% 100px}header,aside,nav,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}small,b,aside,span{font:600 12px monospace;letter-spacing:.1em;color:#a5efae}h1{font-size:36px;line-height:1.2;margin:12px 0 24px}input,button{font:inherit;color:inherit;background:#1b2023;border:1px solid #363d40;border-radius:8px;padding:9px 16px}input{width:min(100%,340px)}button{cursor:pointer}button:hover,input:focus{border-color:#a5efae}button[aria-pressed=true]{background:#a5efae;color:#101315}nav{margin:16px 0 28px;gap:7px}aside{justify-content:space-between;margin-bottom:16px}a{color:#accedd}article{background:#191e21;border:1px solid #30373a;border-radius:12px;margin-bottom:16px;padding:20px 26px}h2{font-size:21px;margin:0}section{border-bottom:1px solid #333b3f;padding-bottom:12px;margin-bottom:14px}p{margin:5px 0;overflow-wrap:anywhere}p[data-level="0"]{font-weight:650;margin-top:15px;color:#e1f3e7}p[data-level="1"],p[data-level="2"]{padding-left:16px;border-left:2px solid #40534b;color:#c4cdcf}p[data-level="2"]{margin-left:20px}mark{background:#fbd384;border-radius:3px}svg{vertical-align:middle;margin-right:12px} @media(max-width:600px){main{padding-top:24px}button{padding:6px 10px;font-size:14px}article{padding:16px}input{width:100%}}
+</style>
+<main><header><div><small><svg width="42" height="30" viewBox="0 0 42 30" stroke="currentColor" stroke-width="4"><path d="M3 12v6M10 6v18M17 0v30M24 9v12M31 4v22M38 12v6"/></svg>MIXING NOTES</small><h1>MIX座学</h1></div><input id="q" type="search" placeholder="全ノートを検索　例：1176" aria-label="全ノートを検索"></header>
+<nav></nav><aside></aside><div id="list"></div></main>
+<script src="notes.js"></script>
+<script>
+const cards=[],groups=[],links=new Map(),q=document.querySelector('input'),nav=document.querySelector('nav'),list=document.querySelector('#list'),info=document.querySelector('aside')
+let group,active=0
+for(const line of notes.split(/\r?\n/)){
+ if(line.startsWith('# ')){group=line.slice(2);groups.push(group)}
+ else if(line.startsWith('## https://'))links.set(group,line.slice(3))
+ else if(line.startsWith('## '))cards.push({group,title:line.slice(3),rows:[]})
+ else if(line.trim())cards.at(-1).rows.push([line.indexOf('-')/2,line.trim().slice(2)])
+}
+function add(parent,tag,value=''){const e=document.createElement(tag);e.textContent=value;parent.append(e);return e}
+const labels=['Drums','Bass','Vocal','プラグイン']
+groups.forEach((g,i)=>{const btn=add(nav,'button',labels[i]||g);btn.onclick=()=>{active=i;q.value='';render()}})
+function render(){
+ const term=q.value.trim(),rx=term?new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'):null
+ function show(el,s){if(!rx){el.textContent=s;return} s.split(new RegExp('('+rx.source+')','ig')).forEach((v,i)=>i%2?add(el,'mark',v):el.append(v))}
+ const found=cards.filter(c=>rx?[c.title,c.group,...c.rows.map(r=>r[1])].some(v=>rx.test(v)):c.group===groups[active])
+ Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',!rx&&i===active))
+ list.replaceChildren();info.replaceChildren();add(info,'span',(rx?'検索結果':'NOTES')+' / '+found.length)
+ if(!rx&&links.has(groups[active])){const a=add(info,'a','参考動画 ↗');a.href=links.get(groups[active]);a.target='_blank';a.rel='noopener'}
+ if(!found.length)add(list,'p','該当するノートがありません。')
+ for(const c of found){
+ const a=add(list,'article'),h=add(a,'section');add(h,'b',rx?labels[groups.indexOf(c.group)]||c.group:String(found.indexOf(c)+1).padStart(2,'0'));show(add(h,'h2'),c.title)
+ for(const [level,s] of c.rows){const p=add(a,'p');p.dataset.level=level;show(p,s)}
+ if(!c.rows.length)add(a,'p','未記入')
+ }
+}
+q.oninput=render;render()
+</script></html>
+
