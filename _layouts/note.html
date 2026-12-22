@@ -1,0 +1,11 @@
+---
+layout: default
+---
+<a href="{{ '/' | relative_url }}#{{ page.category | url_encode }}">← MIX座学</a>
+<h1>{{ page.title | escape }}</h1>
+<article>
+  <section><b>{{ page.category | escape }}</b>
+    <a href="https://github.com/m1g1me/mix-notes/edit/main/{{ page.path }}">Markdownを編集 ↗</a>
+  </section>
+  {{ content }}
+</article>
